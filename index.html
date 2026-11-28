@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=360, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>WristReader Web</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            background-color: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+            width: 360px;
+            height: 360px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        /* Home / File Picker Screen */
+        #home-view {
+            width: 360px;
+            height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 36px;
+            text-align: center;
+            gap: 16px;
+        }
+        #home-view h1 {
+            font-size: 20px;
+            color: #00e5ff;
+        }
+        #home-view p {
+            font-size: 13px;
+            color: #aaa;
+            line-height: 1.4;
+        }
+        .pick-btn {
+            background: #00e5ff;
+            color: #000;
+            font-weight: bold;
+            font-size: 15px;
+            padding: 12px 24px;
+            border-radius: 24px;
+            border: none;
+            cursor: pointer;
+        }
+        #file-input { display: none; }
+
+        /* Reader Screen */
+        #reader-view {
+            display: none;
+            width: 360px;
+            height: 360px;
+            overflow-y: scroll;
+            overflow-x: hidden;
+            background: #000;
+            position: relative;
+        }
+        #reader-view::-webkit-scrollbar { display: none; }
+
+        /* Full-Height Overview */
+        #target-img.fit-screen {
+            width: auto;
+            height: 360px;
+            display: block;
+            margin: 0 auto;
+        }
+        /* Full-Width Readable Mode */
+        #target-img.fit-width {
+            width: 360px;
+            height: auto;
+            display: block;
+            padding: 55px 28px;
+        }
+
+        /* Floating Top Speed Bar */
+        #hud-top {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 15, 15, 0.88);
+            border: 1px solid #333;
+            padding: 4px 12px;
+            border-radius: 20px;
+            z-index: 20;
+        }
+        .hud-btn {
+            background: #222;
+            color: #00e5ff;
+            border: 1px solid #444;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 16px;
+            font-weight: bold;
+            line-height: 26px;
+            text-align: center;
+        }
+        #speed-label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #fff;
+            min-width: 58px;
+            text-align: center;
+        }
+
+        /* Bottom Back / New Image Pill */
+        #hud-bottom {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 15, 15, 0.85);
+            border: 1px solid #333;
+            color: #ccc;
+            font-size: 12px;
+            padding: 4px 14px;
+            border-radius: 14px;
+            z-index: 20;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Start Screen -->
+    <div id="home-view">
+        <h1>WristReader</h1>
+        <p>Select a long screenshot from your watch Gallery to read with auto-scroll.</p>
+        <label for="file-input" class="pick-btn">Choose Screenshot</label>
+        <input type="file" id="file-input" accept="image/*" />
+    </div>
+
+    <!-- Reader Screen -->
+    <div id="reader-view">
+        <div id="hud-top">
+            <button class="hud-btn" id="btn-slower">-</button>
+            <span id="speed-label">Paused</span>
+            <button class="hud-btn" id="btn-faster">+</button>
+        </div>
+
+        <img id="target-img" class="fit-width" src="" alt="Screenshot" />
+
+        <div id="hud-bottom">Change Image</div>
+    </div>
+
+    <script>
+        var homeView = document.getElementById('home-view');
+        var readerView = document.getElementById('reader-view');
+        var fileInput = document.getElementById('file-input');
+        var targetImg = document.getElementById('target-img');
+        var speedLabel = document.getElementById('speed-label');
+        var btnSlower = document.getElementById('btn-slower');
+        var btnFaster = document.getElementById('btn-faster');
+        var hudBottom = document.getElementById('hud-bottom');
+
+        var isZoomed = true;
+        var lastTap = 0;
+        var tapTimer = null;
+
+        var scrollSpeed = 0;
+        var savedSpeed = 2;
+        var exactScrollY = 0;
+        var MAX_SPEED = 10;
+        var SPEED_MULTIPLIER = 0.35;
+
+        // 1. Load chosen screenshot from Watch storage
+        fileInput.addEventListener('change', function (e) {
+            var file = e.target.files[0];
+            if (!file) return;
+
+            var reader = new FileReader();
+            reader.onload = function (ev) {
+                targetImg.src = ev.target.result;
+                isZoomed = true;
+                targetImg.className = 'fit-width';
+                homeView.style.display = 'none';
+                readerView.style.display = 'block';
+                readerView.scrollTop = 0;
+                exactScrollY = 0;
+                scrollSpeed = 0;
+                updateLabel();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // 2. Return to image picker
+        hudBottom.addEventListener('click', function (e) {
+            e.stopPropagation();
+            scrollSpeed = 0;
+            readerView.style.display = 'none';
+            homeView.style.display = 'flex';
+            fileInput.value = '';
+        });
+
+        // 3. Update HUD Speed Text
+        function updateLabel() {
+            if (scrollSpeed === 0) {
+                speedLabel.textContent = 'Paused';
+                speedLabel.style.color = '#aaa';
+            } else {
+                var prefix = scrollSpeed > 0 ? '+' : '';
+                speedLabel.textContent = prefix + scrollSpeed + 'x';
+                speedLabel.style.color = '#00e5ff';
+            }
+        }
+
+        function changeSpeed(delta) {
+            scrollSpeed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, scrollSpeed + delta));
+            if (scrollSpeed !== 0) savedSpeed = scrollSpeed;
+            updateLabel();
+        }
+
+        btnFaster.addEventListener('click', function (e) { e.stopPropagation(); changeSpeed(1); });
+        btnSlower.addEventListener('click', function (e) { e.stopPropagation(); changeSpeed(-1); });
+
+        // 4. Smooth 60fps Auto-Scroll Engine
+        function autoScrollLoop() {
+            if (readerView.style.display === 'block' && scrollSpeed !== 0) {
+                exactScrollY += scrollSpeed * SPEED_MULTIPLIER;
+
+                var maxScroll = readerView.scrollHeight - readerView.clientHeight;
+                if (exactScrollY >= maxScroll) {
+                    exactScrollY = maxScroll;
+                    scrollSpeed = 0;
+                    speedLabel.textContent = 'End';
+                } else if (exactScrollY <= 0) {
+                    exactScrollY = 0;
+                    scrollSpeed = 0;
+                    speedLabel.textContent = 'Top';
+                }
+                readerView.scrollTop = exactScrollY;
+            } else {
+                exactScrollY = readerView.scrollTop;
+            }
+            requestAnimationFrame(autoScrollLoop);
+        }
+        requestAnimationFrame(autoScrollLoop);
+
+        // 5. Single Tap (Pause/Resume) & Double Tap (Zoom Toggle)
+        targetImg.addEventListener('touchend', function (e) {
+            var currentTime = new Date().getTime();
+            var tapLength = currentTime - lastTap;
+
+            if (tapLength < 300 && tapLength > 0) {
+                clearTimeout(tapTimer);
+                isZoomed = !isZoomed;
+                targetImg.className = isZoomed ? 'fit-width' : 'fit-screen';
+                e.preventDefault();
+            } else {
+                tapTimer = setTimeout(function () {
+                    if (scrollSpeed !== 0) {
+                        savedSpeed = scrollSpeed;
+                        scrollSpeed = 0;
+                    } else {
+                        scrollSpeed = savedSpeed;
+                    }
+                    updateLabel();
+                }, 300);
+            }
+            lastTap = currentTime;
+        });
+
+        // 6. Bezel Rotation Support (Tizen rotarydetent + Browser wheel)
+        document.addEventListener('rotarydetent', function (ev) {
+            if (readerView.style.display === 'block') {
+                changeSpeed(ev.detail.direction === 'CW' ? 1 : -1);
+            }
+        });
+
+        var wheelCooldown = false;
+        window.addEventListener('wheel', function (ev) {
+            if (readerView.style.display === 'block' && !wheelCooldown) {
+                wheelCooldown = true;
+                changeSpeed(ev.deltaY > 0 ? 1 : -1);
+                setTimeout(function () { wheelCooldown = false; }, 120);
+            }
+        }, { passive: true });
+    </script>
+</body>
+</html>
