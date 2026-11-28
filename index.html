@@ -1,23 +1,103 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=360, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>WristReader Web</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>WristReader</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        html, body {
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
             background-color: #000;
             color: #fff;
             font-family: -apple-system, BlinkMacSystemFont, sans-serif;
-            width: 360px;
-            height: 360px;
-            overflow: hidden;
-            margin: 0 auto;
+            overflow-x: hidden;
         }
 
-        /* Home / File Picker Screen */
-        #home-view {
+        /* ================= PHONE UPLOAD MODE ================= */
+        #phone-view {
+            display: none;
+            max-width: 440px;
+            margin: 0 auto;
+            padding: 28px 20px;
+            text-align: center;
+        }
+
+        #phone-view h1 {
+            font-size: 24px;
+            color: #00e5ff;
+            margin-bottom: 8px;
+        }
+
+        #phone-view p {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .upload-card {
+            background: #121212;
+            border: 1px solid #2a2a2a;
+            border-radius: 16px;
+            padding: 24px 16px;
+            margin-bottom: 18px;
+        }
+
+        .btn-primary {
+            background: #00e5ff;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+            padding: 14px 28px;
+            border-radius: 28px;
+            border: none;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        #phone-status {
+            margin-top: 14px;
+            font-size: 14px;
+            color: #69f0ae;
+            min-height: 20px;
+        }
+
+        #phone-preview {
+            margin-top: 16px;
+            max-width: 220px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            display: none;
+        }
+
+        .switch-link {
+            color: #777;
+            font-size: 13px;
+            text-decoration: underline;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        /* ================= WATCH READER MODE (360x360) ================= */
+        #watch-shell {
+            display: none;
+            width: 360px;
+            height: 360px;
+            margin: 0 auto;
+            overflow: hidden;
+            position: relative;
+            background: #000;
+        }
+
+        #watch-wait {
             width: 360px;
             height: 360px;
             display: flex;
@@ -26,30 +106,31 @@
             align-items: center;
             padding: 36px;
             text-align: center;
-            gap: 16px;
+            gap: 12px;
         }
-        #home-view h1 {
-            font-size: 20px;
+
+        #watch-wait h2 {
+            font-size: 19px;
             color: #00e5ff;
         }
-        #home-view p {
+
+        #watch-wait p {
             font-size: 13px;
             color: #aaa;
             line-height: 1.4;
         }
-        .pick-btn {
-            background: #00e5ff;
-            color: #000;
-            font-weight: bold;
-            font-size: 15px;
-            padding: 12px 24px;
-            border-radius: 24px;
-            border: none;
+
+        .watch-btn {
+            background: #1e1e1e;
+            color: #00e5ff;
+            border: 1px solid #333;
+            padding: 8px 16px;
+            border-radius: 18px;
+            font-size: 13px;
+            margin-top: 4px;
             cursor: pointer;
         }
-        #file-input { display: none; }
 
-        /* Reader Screen */
         #reader-view {
             display: none;
             width: 360px;
@@ -57,18 +138,19 @@
             overflow-y: scroll;
             overflow-x: hidden;
             background: #000;
-            position: relative;
         }
-        #reader-view::-webkit-scrollbar { display: none; }
 
-        /* Full-Height Overview */
+        #reader-view::-webkit-scrollbar {
+            display: none;
+        }
+
         #target-img.fit-screen {
             width: auto;
             height: 360px;
             display: block;
             margin: 0 auto;
         }
-        /* Full-Width Readable Mode */
+
         #target-img.fit-width {
             width: 360px;
             height: auto;
@@ -76,7 +158,6 @@
             padding: 55px 28px;
         }
 
-        /* Floating Top Speed Bar */
         #hud-top {
             position: fixed;
             top: 10px;
@@ -91,6 +172,7 @@
             border-radius: 20px;
             z-index: 20;
         }
+
         .hud-btn {
             background: #222;
             color: #00e5ff;
@@ -102,7 +184,9 @@
             font-weight: bold;
             line-height: 26px;
             text-align: center;
+            cursor: pointer;
         }
+
         #speed-label {
             font-size: 13px;
             font-weight: bold;
@@ -111,7 +195,6 @@
             text-align: center;
         }
 
-        /* Bottom Back / New Image Pill */
         #hud-bottom {
             position: fixed;
             bottom: 10px;
@@ -124,82 +207,196 @@
             padding: 4px 14px;
             border-radius: 14px;
             z-index: 20;
+            cursor: pointer;
         }
     </style>
 </head>
+
 <body>
 
-    <!-- Start Screen -->
-    <div id="home-view">
-        <h1>WristReader</h1>
-        <p>Select a long screenshot from your watch Gallery to read with auto-scroll.</p>
-        <label for="file-input" class="pick-btn">Choose Screenshot</label>
-        <input type="file" id="file-input" accept="image/*" />
+    <!-- PHONE UPLOAD SCREEN -->
+    <div id="phone-view">
+        <h1>WristReader Sender</h1>
+        <p>Pick a long screenshot on your phone. It will resize for your Galaxy Watch 3 and sync automatically.</p>
+        <div class="upload-card">
+            <label for="phone-file" class="btn-primary">Select &amp; Send Screenshot</label>
+            <input type="file" id="phone-file" accept="image/*" style="display:none;" />
+            <div id="phone-status"></div>
+            <img id="phone-preview" alt="Preview" />
+        </div>
+        <span class="switch-link" id="open-watch-mode">Preview Watch Reader Here</span>
     </div>
 
-    <!-- Reader Screen -->
-    <div id="reader-view">
-        <div id="hud-top">
-            <button class="hud-btn" id="btn-slower">-</button>
-            <span id="speed-label">Paused</span>
-            <button class="hud-btn" id="btn-faster">+</button>
+    <!-- WATCH READER SCREEN -->
+    <div id="watch-shell">
+        <div id="watch-wait">
+            <h2>WristReader</h2>
+            <p id="watch-status">Checking for synced screenshot...</p>
+            <button class="watch-btn" id="btn-refresh">Refresh Now</button>
+            <span class="switch-link" id="open-phone-mode">Switch to Phone Upload</span>
         </div>
 
-        <img id="target-img" class="fit-width" src="" alt="Screenshot" />
-
-        <div id="hud-bottom">Change Image</div>
+        <div id="reader-view">
+            <div id="hud-top">
+                <button class="hud-btn" id="btn-slower">-</button>
+                <span id="speed-label">Paused</span>
+                <button class="hud-btn" id="btn-faster">+</button>
+            </div>
+            <img id="target-img" class="fit-width" src="" alt="Screenshot" />
+            <div id="hud-bottom">Sync / Refresh</div>
+        </div>
     </div>
 
     <script>
-        var homeView = document.getElementById('home-view');
+        var DB_URL = "https://firebaseio.com";
+        var ENDPOINT = DB_URL + "/latest_screenshot.json";
+
+        var phoneView = document.getElementById('phone-view');
+        var watchShell = document.getElementById('watch-shell');
+        var watchWait = document.getElementById('watch-wait');
+        var watchStatus = document.getElementById('watch-status');
         var readerView = document.getElementById('reader-view');
-        var fileInput = document.getElementById('file-input');
         var targetImg = document.getElementById('target-img');
         var speedLabel = document.getElementById('speed-label');
-        var btnSlower = document.getElementById('btn-slower');
-        var btnFaster = document.getElementById('btn-faster');
-        var hudBottom = document.getElementById('hud-bottom');
 
         var isZoomed = true;
         var lastTap = 0;
         var tapTimer = null;
-
         var scrollSpeed = 0;
         var savedSpeed = 2;
         var exactScrollY = 0;
+        var lastTimestamp = 0;
         var MAX_SPEED = 10;
         var SPEED_MULTIPLIER = 0.35;
+        var pollTimer = null;
 
-        // 1. Load chosen screenshot from Watch storage
-        fileInput.addEventListener('change', function (e) {
-            var file = e.target.files[0];
-            if (!file) return;
+        function initMode() {
+            if (window.location.hash === '#phone' || window.innerWidth > 420) {
+                showPhoneMode();
+            } else {
+                showWatchMode();
+            }
+        }
 
-            var reader = new FileReader();
-            reader.onload = function (ev) {
-                targetImg.src = ev.target.result;
-                isZoomed = true;
-                targetImg.className = 'fit-width';
-                homeView.style.display = 'none';
-                readerView.style.display = 'block';
-                readerView.scrollTop = 0;
-                exactScrollY = 0;
-                scrollSpeed = 0;
-                updateLabel();
+        function showPhoneMode() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+            watchShell.style.display = 'none';
+            phoneView.style.display = 'block';
+        }
+
+        function showWatchMode() {
+            phoneView.style.display = 'none';
+            watchShell.style.display = 'block';
+            fetchLatestScreenshot();
+            if (!pollTimer) {
+                pollTimer = setInterval(fetchLatestScreenshot, 5000);
+            }
+        }
+
+        document.getElementById('open-watch-mode').onclick = showWatchMode;
+        document.getElementById('open-phone-mode').onclick = showPhoneMode;
+        document.getElementById('btn-refresh').onclick = fetchLatestScreenshot;
+
+        // ================= PHONE: RESIZE & UPLOAD =================
+        document.getElementById('phone-file').addEventListener('change', function (e) {
+            var fileList = e.target.files;
+            if (!fileList || fileList.length === 0) return;
+            var file = fileList.item(0);
+
+            var status = document.getElementById('phone-status');
+            var preview = document.getElementById('phone-preview');
+            status.style.color = '#ffab40';
+            status.textContent = 'Compressing for watch...';
+
+            var img = new Image();
+            var objUrl = URL.createObjectURL(file);
+            img.onload = function () {
+                var targetW = 360;
+                var scale = targetW / img.width;
+                var targetH = Math.round(img.height * scale);
+
+                var canvas = document.createElement('canvas');
+                canvas.width = targetW;
+                canvas.height = targetH;
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, targetW, targetH);
+
+                var compressedData = canvas.toDataURL('image/jpeg', 0.85);
+                URL.revokeObjectURL(objUrl);
+
+                preview.src = compressedData;
+                preview.style.display = 'inline-block';
+                status.textContent = 'Sending to watch...';
+
+                var payload = JSON.stringify({
+                    image: compressedData,
+                    updatedAt: Date.now()
+                });
+
+                var xhr = new XMLHttpRequest();
+                xhr.open('PUT', ENDPOINT, true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                xhr.onload = function () {
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        status.style.color = '#69f0ae';
+                        status.textContent = 'Sent! Open WristReader on your watch.';
+                    } else {
+                        status.style.color = '#ff5252';
+                        status.textContent = 'Upload failed (' + xhr.status + '). Check Firebase rules.';
+                    }
+                };
+                xhr.onerror = function () {
+                    status.style.color = '#ff5252';
+                    status.textContent = 'Network error. Check internet connection.';
+                };
+                xhr.send(payload);
             };
-            reader.readAsDataURL(file);
+            img.src = objUrl;
         });
-
-        // 2. Return to image picker
-        hudBottom.addEventListener('click', function (e) {
+        // ================= WATCH: AUTO-FETCH & READER =================
+        function fetchLatestScreenshot() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', ENDPOINT + '?t=' + Date.now(), true);
+            xhr.onload = function () {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    var data = JSON.parse(xhr.responseText);
+                    if (data && data.image) {
+                        if (data.updatedAt !== lastTimestamp) {
+                            lastTimestamp = data.updatedAt;
+                            targetImg.src = data.image;
+                            isZoomed = true;
+                            targetImg.className = 'fit-width';
+                            watchWait.style.display = 'none';
+                            readerView.style.display = 'block';
+                            readerView.scrollTop = 0;
+                            exactScrollY = 0;
+                            scrollSpeed = 0;
+                            updateLabel();
+                        }
+                    } else {
+                        watchStatus.textContent = 'No image uploaded yet. Open the link on your phone to send one.';
+                    }
+                } else {
+                    watchStatus.textContent = 'Sync error (' + xhr.status + '). Check Firebase rules.';
+                }
+            };
+            xhr.onerror = function () {
+                watchStatus.textContent = 'Offline. Connect watch to Wi-Fi or Bluetooth.';
+            };
+            xhr.send();
+        }
+        document.getElementById('hud-bottom').addEventListener('click', function (e) {
             e.stopPropagation();
             scrollSpeed = 0;
             readerView.style.display = 'none';
-            homeView.style.display = 'flex';
-            fileInput.value = '';
+            watchWait.style.display = 'flex';
+            watchStatus.textContent = 'Checking for new screenshot...';
+            lastTimestamp = 0;
+            fetchLatestScreenshot();
         });
-
-        // 3. Update HUD Speed Text
         function updateLabel() {
             if (scrollSpeed === 0) {
                 speedLabel.textContent = 'Paused';
@@ -210,21 +407,16 @@
                 speedLabel.style.color = '#00e5ff';
             }
         }
-
         function changeSpeed(delta) {
             scrollSpeed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, scrollSpeed + delta));
             if (scrollSpeed !== 0) savedSpeed = scrollSpeed;
             updateLabel();
         }
-
-        btnFaster.addEventListener('click', function (e) { e.stopPropagation(); changeSpeed(1); });
-        btnSlower.addEventListener('click', function (e) { e.stopPropagation(); changeSpeed(-1); });
-
-        // 4. Smooth 60fps Auto-Scroll Engine
+        document.getElementById('btn-faster').addEventListener('click', function (e) { e.stopPropagation(); changeSpeed(1); });
+        document.getElementById('btn-slower').addEventListener('click', function (e) { e.stopPropagation(); changeSpeed(-1); });
         function autoScrollLoop() {
             if (readerView.style.display === 'block' && scrollSpeed !== 0) {
                 exactScrollY += scrollSpeed * SPEED_MULTIPLIER;
-
                 var maxScroll = readerView.scrollHeight - readerView.clientHeight;
                 if (exactScrollY >= maxScroll) {
                     exactScrollY = maxScroll;
@@ -242,17 +434,14 @@
             requestAnimationFrame(autoScrollLoop);
         }
         requestAnimationFrame(autoScrollLoop);
-
-        // 5. Single Tap (Pause/Resume) & Double Tap (Zoom Toggle)
-        targetImg.addEventListener('touchend', function (e) {
+        function handleTap(e) {
             var currentTime = new Date().getTime();
             var tapLength = currentTime - lastTap;
-
             if (tapLength < 300 && tapLength > 0) {
                 clearTimeout(tapTimer);
                 isZoomed = !isZoomed;
                 targetImg.className = isZoomed ? 'fit-width' : 'fit-screen';
-                e.preventDefault();
+                if (e.cancelable) e.preventDefault();
             } else {
                 tapTimer = setTimeout(function () {
                     if (scrollSpeed !== 0) {
@@ -265,15 +454,17 @@
                 }, 300);
             }
             lastTap = currentTime;
-        });
-
-        // 6. Bezel Rotation Support (Tizen rotarydetent + Browser wheel)
+        }
+        if ('ontouchstart' in window) {
+            targetImg.addEventListener('touchend', handleTap);
+        } else {
+            targetImg.addEventListener('click', handleTap);
+        }
         document.addEventListener('rotarydetent', function (ev) {
             if (readerView.style.display === 'block') {
                 changeSpeed(ev.detail.direction === 'CW' ? 1 : -1);
             }
         });
-
         var wheelCooldown = false;
         window.addEventListener('wheel', function (ev) {
             if (readerView.style.display === 'block' && !wheelCooldown) {
@@ -282,6 +473,4 @@
                 setTimeout(function () { wheelCooldown = false; }, 120);
             }
         }, { passive: true });
-    </script>
-</body>
-</html>
+        initMode();
