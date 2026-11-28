@@ -1,3 +1,4 @@
+
 * {
     box-sizing: border-box;
     margin: 0;
@@ -57,6 +58,22 @@ button, a, label {
     display: none;
 }
 
+#image-title {
+    display: block;
+    width: 100%;
+    margin: 12px 0 18px;
+    padding: 12px;
+    border: 1px solid #383838;
+    border-radius: 10px;
+    background: #1d1d1d;
+    color: #fff;
+    font-size: 15px;
+}
+
+#image-title::placeholder {
+    color: #888;
+}
+
 .primary-button {
     display: inline-block;
     padding: 14px 26px;
@@ -88,6 +105,14 @@ button, a, label {
     object-fit: contain;
 }
 
+#upload-list {
+    margin-top: 14px;
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: left;
+}
+
 .small-note {
     margin: 12px 4px;
     font-size: 12px;
@@ -101,6 +126,7 @@ button, a, label {
     text-decoration: underline;
 }
 
+/* WATCH FRAME */
 .watch-shell {
     display: none;
     position: relative;
@@ -113,8 +139,78 @@ button, a, label {
     background: #000;
 }
 
+/* WATCH LIBRARY */
+.library-view {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 18px 14px;
+    background: #000;
+    text-align: center;
+}
+
+.library-view h1 {
+    color: #00e5ff;
+    font-size: 20px;
+    margin-bottom: 5px;
+}
+
+.library-subtitle {
+    margin-bottom: 14px;
+    color: #888;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+.library-list {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.library-list::-webkit-scrollbar {
+    display: none;
+}
+
+.library-item {
+    display: block;
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 12px 10px;
+    border: 1px solid #333;
+    border-radius: 12px;
+    background: #171717;
+    color: #fff;
+    font-size: 13px;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.library-item:active {
+    background: #07343a;
+    border-color: #00e5ff;
+}
+
+.library-list #library-status {
+    padding: 20px 8px;
+    color: #999;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* WATCH LOADING */
 .watch-wait {
-    display: flex;
+    display: none;
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     flex-direction: column;
@@ -146,6 +242,7 @@ button, a, label {
     font-size: 13px;
 }
 
+/* SCREENSHOT READER */
 .reader-view {
     display: none;
     position: absolute;
@@ -240,4 +337,55 @@ button, a, label {
     #target-img.fit-screen {
         height: 100vw;
     }
+}
+/* PHONE SAVED SCREENSHOTS */
+.phone-library {
+    width: 100%;
+    margin-top: 24px;
+}
+
+.phone-library h2 {
+    margin-bottom: 12px;
+    color: #fff;
+    font-size: 17px;
+}
+
+.phone-library-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.phone-library-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    background: #171717;
+    color: #fff;
+}
+
+.phone-library-title {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+
+.delete-button {
+    flex-shrink: 0;
+    padding: 8px 12px;
+    border: 1px solid #ff5252;
+    border-radius: 8px;
+    background: transparent;
+    color: #ff5252;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.delete-button:active {
+    background: #4a1717;
 }

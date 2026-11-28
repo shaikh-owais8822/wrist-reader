@@ -1,45 +1,87 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
     <meta name="theme-color" content="#000000">
-    <title>WristReader</title>
+    <title>WristReader 2.0</title>
     <link rel="stylesheet" href="style.css">
     <script src="app.js" defer></script>
 </head>
+
 <body>
-    <!-- Phone sender: shown by default. Add #watch to the URL for watch mode. -->
     <main id="phone-view" class="phone-view">
         <header class="phone-header">
             <h1>WristReader</h1>
-            <p>Send a long screenshot to your Galaxy Watch 3.</p>
+            <p>Send screenshots to your Galaxy Watch 3.</p>
         </header>
 
         <section class="upload-card">
-            <label for="phone-file" class="primary-button">Select screenshot</label>
+            <label for="image-title">Screenshot title</label>
+            <input id="image-title" type="text" placeholder="e.g. Physics Notes" maxlength="40">
+
+            <label for="phone-file" class="primary-button">
+                Select screenshot
+            </label>
+
             <input id="phone-file" type="file" accept="image/*">
+
+
             <p id="phone-status" class="status" role="status" aria-live="polite">
-                Choose an image from your gallery to begin.
+                Choose up to 10 screenshots.
             </p>
+
             <img id="phone-preview" alt="Selected screenshot preview">
+
+            <div class="phone-library">
+    <h2>My Saved Screenshots</h2>
+    <div id="upload-list" class="phone-library-list">
+        <p>Loading your screenshots...</p>
+    </div>
+</div>
         </section>
 
         <p class="small-note">
-            Keep this page open until the upload finishes. Your watch needs an internet
-            connection to receive the screenshot.
+            Keep this page open until uploads finish.
         </p>
-        <a class="text-link" href="#watch" id="open-watch-mode">Preview watch reader</a>
+
+        <a class="text-link" href="#watch">
+            Preview watch library
+        </a>
     </main>
 
+    <!-- Watch screens -->
     <main id="watch-shell" class="watch-shell">
-        <section id="watch-wait" class="watch-wait">
+
+        <!-- Library screen -->
+        <section id="library-view" class="library-view">
             <h1>WristReader</h1>
-            <p id="watch-status">Checking for a screenshot...</p>
-            <button type="button" class="watch-button" id="btn-refresh">Refresh</button>
-            <a class="text-link" href="#phone" id="open-phone-mode">Phone upload</a>
+            <p class="library-subtitle">MY LIBRARY</p>
+
+            <div id="library-list" class="library-list">
+                <p id="library-status">Loading your library...</p>
+            </div>
+
+            <button type="button" class="watch-button" id="btn-refresh">
+                Refresh
+            </button>
+
+            <a class="text-link" href="#phone">
+                Phone upload
+            </a>
         </section>
 
+        <!-- Loading screen -->
+        <section id="watch-wait" class="watch-wait">
+            <h1>WristReader</h1>
+            <p id="watch-status">Loading screenshot...</p>
+            <button type="button" class="watch-button" id="btn-back-library">
+                Back to library
+            </button>
+        </section>
+
+        <!-- Reader screen -->
         <section id="reader-view" class="reader-view" aria-label="Screenshot reader">
             <div class="hud-top">
                 <button type="button" class="hud-button" id="btn-slower" aria-label="Decrease speed">−</button>
@@ -47,10 +89,14 @@
                 <button type="button" class="hud-button" id="btn-faster" aria-label="Increase speed">+</button>
             </div>
 
-            <img id="target-img" class="fit-width" alt="Synced screenshot">
+            <img id="target-img" class="fit-width" alt="Selected screenshot">
 
-            <button type="button" id="hud-bottom" class="hud-bottom">Sync / Refresh</button>
+            <button type="button" id="hud-bottom" class="hud-bottom">
+                Back to library
+            </button>
         </section>
+
     </main>
 </body>
+
 </html>
