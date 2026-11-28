@@ -1,0 +1,243 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    background: #000;
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+    overflow-x: hidden;
+}
+
+button, a, label {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* PHONE SENDER */
+.phone-view {
+    display: block;
+    width: 100%;
+    max-width: 440px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.phone-header h1 {
+    margin-bottom: 8px;
+    color: #00e5ff;
+    font-size: 26px;
+}
+
+.phone-header p, .small-note {
+    color: #aaa;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.upload-card {
+    margin: 26px 0 16px;
+    padding: 24px 16px;
+    border: 1px solid #292929;
+    border-radius: 16px;
+    background: #121212;
+}
+
+#phone-file {
+    display: none;
+}
+
+.primary-button {
+    display: inline-block;
+    padding: 14px 26px;
+    border: 0;
+    border-radius: 28px;
+    background: #00e5ff;
+    color: #000;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.status {
+    min-height: 42px;
+    margin-top: 16px;
+    color: #aaa;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+#phone-preview {
+    display: none;
+    max-width: 100%;
+    max-height: 320px;
+    margin-top: 14px;
+    border: 1px solid #333;
+    border-radius: 10px;
+    object-fit: contain;
+}
+
+.small-note {
+    margin: 12px 4px;
+    font-size: 12px;
+}
+
+.text-link {
+    display: inline-block;
+    margin-top: 14px;
+    color: #888;
+    font-size: 13px;
+    text-decoration: underline;
+}
+
+.watch-shell {
+    display: none;
+    position: relative;
+    width: 360px;
+    height: 360px;
+    max-width: 100vw;
+    max-height: 100vw;
+    margin: 0 auto;
+    overflow: hidden;
+    background: #000;
+}
+
+.watch-wait {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 30px;
+    text-align: center;
+}
+
+.watch-wait h1 {
+    color: #00e5ff;
+    font-size: 20px;
+}
+
+.watch-wait p {
+    color: #aaa;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.watch-button {
+    margin-top: 4px;
+    padding: 9px 18px;
+    border: 1px solid #333;
+    border-radius: 20px;
+    background: #1d1d1d;
+    color: #00e5ff;
+    font-size: 13px;
+}
+
+.reader-view {
+    display: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #000;
+    scrollbar-width: none;
+}
+
+.reader-view::-webkit-scrollbar {
+    display: none;
+}
+
+#target-img {
+    display: block;
+    height: auto;
+    margin: 0 auto;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+#target-img.fit-width {
+    width: 100%;
+    max-width: 360px;
+}
+
+#target-img.fit-screen {
+    width: auto;
+    height: 360px;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.hud-top {
+    position: absolute;
+    z-index: 5;
+    top: 8px;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 4px 9px;
+    border: 1px solid #383838;
+    border-radius: 22px;
+    background: rgba(15, 15, 15, 0.92);
+    transform: translateX(-50%);
+}
+
+.hud-button {
+    width: 29px;
+    height: 29px;
+    border: 1px solid #444;
+    border-radius: 50%;
+    background: #222;
+    color: #00e5ff;
+    font-size: 19px;
+    line-height: 25px;
+}
+
+#speed-label {
+    min-width: 58px;
+    color: #aaa;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.hud-bottom {
+    position: sticky;
+    z-index: 5;
+    bottom: 8px;
+    display: block;
+    margin: 0 auto 8px;
+    padding: 6px 13px;
+    border: 1px solid #383838;
+    border-radius: 16px;
+    background: rgba(15, 15, 15, 0.92);
+    color: #ddd;
+    font-size: 11px;
+}
+
+@media (max-width: 360px) {
+    .watch-shell {
+        width: 100vw;
+        height: 100vw;
+    }
+
+    #target-img.fit-screen {
+        height: 100vw;
+    }
+}
